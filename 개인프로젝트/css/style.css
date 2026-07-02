@@ -1,0 +1,569 @@
+/* ===========================================================
+   다이노로그 (DinoRogue) — 픽셀아트 레트로 스타일시트
+   다크 그린/브라운 베이스 + 화려한 스킬 이펙트 포인트 컬러
+   =========================================================== */
+
+:root{
+  --bg0:#0e1410;        /* 가장 어두운 배경 */
+  --bg1:#16201a;        /* 패널 배경 */
+  --bg2:#22301f;        /* 카드 배경 */
+  --bg3:#2f3f29;        /* 카드 hover/테두리 */
+  --brown0:#2a1f14;
+  --brown1:#4a3623;
+  --brown2:#6b4d2e;
+  --ink:#d8e6c4;        /* 기본 글자 */
+  --ink-dim:#8aa07a;    /* 흐린 글자 */
+  --line:#3c5230;       /* 테두리 라인 */
+  --gold:#e8b94a;       /* 포인트 골드 */
+  --amber:#ffcf6b;
+  --hp:#6bd66b;
+  --hp-low:#e85b4b;
+  --hp-mid:#e8c24a;
+  --xp:#5bb9e8;
+  --danger:#e85b4b;
+  --magic:#b06bff;
+  --shadow:0 4px 0 rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  background:
+    radial-gradient(circle at 50% -10%, #1c2a1d 0%, var(--bg0) 60%);
+  color:var(--ink);
+  font-family:'Galmuri11','Galmuri9',"Courier New",ui-monospace,monospace;
+  font-weight:normal;
+  letter-spacing:.01em;
+  -webkit-font-smoothing:none;
+  image-rendering:pixelated;
+  overflow:hidden;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+canvas{image-rendering:pixelated; image-rendering:crisp-edges;}
+
+#game{
+  position:relative;
+  width:100vw; height:100vh;
+  max-width:1240px; margin:0 auto;
+  display:flex; align-items:center; justify-content:center;
+}
+#screen{
+  position:relative;
+  width:100%; height:100%;
+  max-height:880px;
+  display:flex; flex-direction:column;
+}
+
+/* ---------- 공통 픽셀 패널 / 버튼 ---------- */
+.panel{
+  background:var(--bg1);
+  border:3px solid var(--line);
+  box-shadow:var(--shadow), inset 0 0 0 2px var(--bg0);
+  padding:14px;
+}
+.btn{
+  font-family:inherit; font-weight:normal; font-size:15px;
+  color:var(--ink);
+  background:var(--bg2);
+  border:3px solid var(--line);
+  padding:12px 14px;
+  cursor:pointer;
+  text-align:center;
+  box-shadow:0 3px 0 rgba(0,0,0,.5);
+  transition:transform .05s, background .1s;
+  text-transform:none;
+}
+.btn:hover{ background:var(--bg3); }
+/* 키보드 포커스 표시 (마우스/키패드 모두 사용 가능) */
+.btn:focus-visible, .starter-card:focus-visible, .dex-card:focus-visible,
+.mode-card:focus-visible, .reward-card:focus-visible, .gacha-card:focus-visible, .cz-opt:focus-visible{
+  outline:3px solid var(--amber); outline-offset:2px;
+}
+.btn:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.5); }
+.btn:disabled{ opacity:.4; cursor:not-allowed; }
+.btn.gold{ background:var(--brown1); border-color:var(--gold); color:var(--amber); }
+.btn.gold:hover{ background:var(--brown2); }
+.btn.danger{ border-color:var(--danger); color:#ffb3a8; }
+.btn.sm{ font-size:13px; padding:8px 10px; }
+
+.title-deco{ color:var(--gold); }
+.dim{ color:var(--ink-dim); }
+.center{ text-align:center; }
+.row{ display:flex; gap:10px; }
+.col{ display:flex; flex-direction:column; gap:10px; }
+.grow{ flex:1; }
+.scroll{ overflow-y:auto; overflow-x:hidden; }
+.scroll::-webkit-scrollbar{ width:10px; }
+.scroll::-webkit-scrollbar-thumb{ background:var(--line); border:2px solid var(--bg0); }
+
+/* 카테고리 색상 칩 */
+.cat{ display:inline-block; padding:2px 7px; font-size:11px; border:2px solid; }
+.cat-carnivore{ color:#ff9a7a; border-color:#7a3324; background:#2a1612;}
+.cat-herbivore{ color:#9ee07a; border-color:#3c6b2a; background:#16240f;}
+.cat-pterosaur{ color:#8fd0ff; border-color:#2a5a7a; background:#0f1c28;}
+.cat-aquatic{   color:#6be8d6; border-color:#1f6b62; background:#0c2422;}
+.hab{ font-size:11px; color:var(--ink-dim); }
+
+/* ===========================================================
+   스플래시(인트로) 화면
+   =========================================================== */
+.splash{ position:relative; flex:1; overflow:hidden; cursor:pointer; }
+#splashCanvas{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+.splash-overlay{
+  position:absolute; inset:0; pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  padding-top:clamp(14px,4vh,40px); gap:4px;
+}
+.splash-overlay .logo{
+  font-size:clamp(40px,9vw,80px);
+  color:var(--amber); line-height:1; letter-spacing:.04em;
+  text-shadow:4px 4px 0 #000, 0 0 22px rgba(232,185,74,.5);
+}
+.splash-overlay .logo-sub{ color:#ffe6b0; font-size:13px; letter-spacing:.34em; text-shadow:2px 2px 0 #000; }
+.splash-start{
+  position:absolute; bottom:clamp(22px,6vh,48px); width:100%; text-align:center;
+  font-size:16px; color:#fff; text-shadow:2px 2px 0 #000, 0 0 10px rgba(0,0,0,.6);
+}
+
+/* ===========================================================
+   로그인 화면
+   =========================================================== */
+.login{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:20px; }
+.login-logo{ font-size:clamp(30px,6vw,52px); color:var(--amber); text-shadow:3px 3px 0 #000; }
+.login-panel{ width:min(340px,92%); display:flex; flex-direction:column; gap:12px; }
+.login-panel h2{ color:var(--amber); font-size:18px; text-align:center; }
+.login-input{
+  font-family:inherit; font-weight:bold; font-size:15px; color:var(--ink);
+  background:var(--bg0); border:3px solid var(--line); padding:11px 12px; outline:none;
+}
+.login-input::placeholder{ color:#5a6a4a; }
+.login-input:focus{ border-color:var(--gold); }
+.login-note{ font-size:11px; }
+.login-div{ text-align:center; color:var(--ink-dim); font-size:12px; margin:2px 0; }
+.login-warn{
+  font-size:11px; color:#ffb3a8; background:rgba(60,20,16,.6);
+  border:2px solid var(--danger); padding:7px 9px; text-align:center; line-height:1.5;
+}
+
+/* ===========================================================
+   타이틀 화면
+   =========================================================== */
+.title-screen{
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:22px;
+  text-align:center; padding:24px;
+}
+.logo{
+  font-size:clamp(34px,7vw,64px);
+  line-height:1; color:var(--amber);
+  text-shadow:4px 4px 0 #000, 0 0 18px rgba(232,185,74,.35);
+  letter-spacing:.04em;
+  -webkit-text-stroke:2px currentColor;   /* 글자 두께 굵게(픽셀 유지) */
+  paint-order:stroke fill;
+}
+.logo .b{ color:var(--hp); -webkit-text-stroke:2px currentColor; paint-order:stroke fill; }
+
+/* 키보드(방향키) 이동 포커스 표시 */
+.kbd-focus{ outline:3px solid var(--amber) !important; outline-offset:2px; box-shadow:0 0 0 2px rgba(0,0,0,.5); }
+
+/* HP 카드 클릭(능력치 보기) */
+.hpcard{ cursor:pointer; }
+.logo-sub{ color:var(--ink-dim); font-size:14px; letter-spacing:.3em; }
+.title-art{ margin:6px 0; }
+.title-menu{ display:flex; flex-direction:column; gap:12px; width:min(320px,80%); }
+.blink{ animation:blink 1s steps(2,end) infinite; }
+@keyframes blink{ 50%{opacity:.25;} }
+.foot{ position:absolute; bottom:10px; width:100%; text-align:center; font-size:11px; color:#4a5a40; }
+
+/* ---------- 홈(타이틀) 새 레이아웃: 시대 배경 + 양옆 배치 ---------- */
+.title2{ position:relative; flex:1; overflow:hidden; }
+.title-bg{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; z-index:0; }
+.title2-veil{ position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(90deg, rgba(8,12,8,.62) 0%, rgba(8,12,8,.18) 45%, rgba(8,12,8,.5) 100%); }
+.title2-inner{
+  position:relative; z-index:2; height:100%;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:24px; padding:0 clamp(18px,5vw,74px) 36px;
+}
+.title2-left{ display:flex; flex-direction:column; align-items:flex-start; gap:16px; max-width:58%; }
+.title2-left .logo{ text-align:left; font-size:clamp(40px,8vw,80px); }
+.title2-left .logo-sub{ letter-spacing:.34em; }
+.title2-right{ display:flex; flex-direction:column; gap:10px; align-items:stretch; min-width:clamp(190px,26vw,260px); }
+.btn-huge{ font-size:clamp(22px,3.6vw,38px); padding:22px 30px; border-width:4px; box-shadow:0 6px 0 rgba(0,0,0,.55); }
+.btn-huge:active{ transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.55); }
+.btn-big{ font-size:18px; padding:15px 20px; }
+.title2 .foot{ color:#d8e6c4; text-shadow:1px 1px 0 #000; z-index:2; }
+@media (max-width:640px){
+  .title2-inner{ flex-direction:column; justify-content:center; align-items:stretch; gap:14px; padding:24px 18px 44px; }
+  .title2-left{ max-width:100%; align-items:center; }
+  .title2-left .logo{ text-align:center; }
+  .title2-left .btn-huge{ width:100%; }
+}
+
+/* ===========================================================
+   모드 선택
+   =========================================================== */
+.mode-grid{
+  flex:1; display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  align-content:center; padding:10px 4px;
+}
+.mode-card{
+  background:var(--bg2); border:3px solid var(--line);
+  box-shadow:0 4px 0 rgba(0,0,0,.5);
+  padding:22px 16px; cursor:pointer; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  min-height:220px; justify-content:center;
+}
+.mode-card:hover{ border-color:var(--gold); background:var(--bg3); transform:translateY(-2px); }
+.mode-card.gold{ border-color:var(--brown2); }
+.mode-card.gold:hover{ border-color:var(--gold); }
+.mode-ico{ font-size:52px; line-height:1; }
+.mode-name{ font-size:20px; color:var(--amber); }
+.mode-desc{ font-size:13px; color:var(--ink-dim); line-height:1.6; }
+.mode-best{ font-size:12px; color:var(--xp); margin-top:4px; }
+@media (max-width:560px){ .mode-grid{ grid-template-columns:1fr; } .mode-card{ min-height:auto; } }
+
+/* ===========================================================
+   시작 공룡 선택
+   =========================================================== */
+.picker{ flex:1; display:flex; flex-direction:column; padding:16px; gap:12px; }
+.picker-head{ display:flex; justify-content:space-between; align-items:center; }
+.starter-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.starter-card{
+  background:var(--bg2); border:3px solid var(--line);
+  padding:10px; cursor:pointer; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  box-shadow:0 3px 0 rgba(0,0,0,.5);
+}
+.starter-card:hover{ border-color:var(--gold); background:var(--bg3); }
+.starter-card{ position:relative; }
+.starter-card.sel{ border-color:var(--gold); box-shadow:0 0 0 2px var(--gold), 0 3px 0 rgba(0,0,0,.5); }
+.starter-counter{ font-size:13px; color:var(--amber); }
+.pick-order{
+  position:absolute; top:5px; right:5px; min-width:22px; height:22px; line-height:19px;
+  text-align:center; background:var(--gold); color:#1a1a1a; border:2px solid #000; font-size:13px;
+}
+.starter-card .nm{ font-size:14px; }
+.starter-card .sci{ font-size:10px; color:var(--ink-dim); font-style:italic; }
+.detail-box{ background:var(--bg1); border:3px solid var(--line); padding:12px; }
+.statbar{ display:flex; align-items:center; gap:8px; font-size:12px; margin:3px 0; }
+.statbar .lab{ width:42px; color:var(--ink-dim); }
+.statbar .track{ flex:1; height:10px; background:var(--bg0); border:1px solid var(--line); }
+.statbar .fill{ height:100%; background:var(--gold); }
+
+/* ===========================================================
+   전투 화면
+   =========================================================== */
+.battle{ flex:1; display:flex; flex-direction:column; position:relative; }
+#bgCanvas, #fieldCanvas, #fxCanvas{
+  position:absolute; top:0; left:0; width:100%; height:100%;
+}
+.battle-stage-tag{
+  position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,.55); border:2px solid var(--line);
+  padding:4px 12px; font-size:13px; z-index:5; color:var(--amber);
+}
+/* 체력 카드 */
+.hpcard{
+  position:absolute; z-index:5; min-width:210px;
+  background:rgba(8,14,9,.82); border:3px solid var(--line);
+  padding:8px 10px; box-shadow:var(--shadow);
+}
+.hpcard.enemy{ top:46px; left:14px; }
+.hpcard.ally{ bottom:140px; right:14px; }
+.hpcard .nm{ font-size:14px; display:flex; justify-content:space-between; gap:8px;}
+.hpcard .lv{ color:var(--amber); font-size:12px; }
+.hpbar-track{ height:12px; background:#10160f; border:2px solid #000; margin-top:5px; position:relative; }
+.hpbar-fill{ height:100%; background:var(--hp); transition:width .35s ease; }
+.hpbar-fill.mid{ background:var(--hp-mid); }
+.hpbar-fill.low{ background:var(--hp-low); }
+.hpnum{ font-size:11px; color:var(--ink-dim); margin-top:2px; text-align:right; }
+.xpbar-track{ height:5px; background:#10160f; border:1px solid #000; margin-top:3px; }
+.xpbar-fill{ height:100%; background:var(--xp); transition:width .35s ease; }
+
+/* 하단 메뉴/메시지 */
+.battle-ui{
+  position:absolute; bottom:0; left:0; width:100%; z-index:6;
+  display:flex; gap:0; align-items:stretch;
+  min-height:128px;
+}
+.msgbox{
+  flex:1; background:rgba(8,14,9,.92); border:3px solid var(--line);
+  padding:14px 16px; font-size:15px; line-height:1.5; display:flex; align-items:center;
+}
+.actionbox{
+  width:50%; background:rgba(8,14,9,.92); border:3px solid var(--line);
+  border-left:none;
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px;
+}
+.menu-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; }
+.menu-grid.skills{ grid-template-columns:1fr 1fr; }
+.skill-btn{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+.skill-btn .sp{ font-size:10px; color:var(--ink-dim); font-weight:bold; }
+.skill-btn .mark{ width:8px; height:8px; display:inline-block; margin-right:5px;}
+.float-dmg{
+  position:absolute; z-index:20; font-size:22px; color:#fff;
+  text-shadow:2px 2px 0 #000; pointer-events:none;
+  animation:floatup 1s ease-out forwards;
+}
+.float-dmg.crit{ color:var(--amber); font-size:28px; }
+.float-dmg.heal{ color:var(--hp); }
+.float-dmg.miss{ color:#bbb; }
+@keyframes floatup{ 0%{transform:translateY(0); opacity:1;} 100%{transform:translateY(-46px); opacity:0;} }
+
+/* ===========================================================
+   파티 / 가방 / 보상 오버레이
+   =========================================================== */
+#overlay{
+  position:absolute; inset:0; z-index:30;
+  background:rgba(4,8,5,.78); display:none;
+  align-items:center; justify-content:center; padding:18px;
+}
+#overlay.on{ display:flex; }
+.modal{
+  width:min(560px,96%); max-height:90%;
+  background:var(--bg1); border:3px solid var(--gold);
+  box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column; gap:12px;
+}
+.modal h2{ color:var(--amber); font-size:18px; }
+.party-list{ display:flex; flex-direction:column; gap:8px; }
+.party-row{
+  display:flex; align-items:center; gap:10px;
+  background:var(--bg2); border:3px solid var(--line); padding:8px;
+}
+.party-row.active{ border-color:var(--gold); }
+.party-row.fainted{ opacity:.5; }
+.party-row .nm{ flex:1; }
+.party-row .mini-hp{ width:90px; height:8px; background:#10160f; border:1px solid #000;}
+.party-row .mini-hp i{ display:block; height:100%; background:var(--hp);}
+
+.reward-modal{ max-height:92%; overflow-y:auto; }
+.reward-points{ color:var(--amber); font-size:14px; }
+.reward-sec{ font-size:12px; margin-top:4px; }
+.heal-shop{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.heal-item{ display:flex; flex-direction:column; gap:4px; align-items:stretch; }
+.heal-item .btn{ background:var(--brown1); border-color:var(--hp); color:#cfe9c4; }
+.heal-item .btn:disabled{ opacity:.4; }
+.heal-desc{ font-size:10px; text-align:center; }
+.reward-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.reward-card{
+  background:var(--bg2); border:3px solid var(--line); padding:12px;
+  cursor:pointer; text-align:center; display:flex; flex-direction:column; gap:6px; align-items:center;
+  min-height:130px; justify-content:center;
+}
+.reward-card:hover{ border-color:var(--gold); background:var(--bg3); }
+.reward-card .ico{ font-size:30px; }
+.reward-card .rn{ font-size:13px; color:var(--amber); }
+.reward-card .rd{ font-size:11px; color:var(--ink-dim); line-height:1.35; }
+
+.item-row{
+  display:flex; align-items:center; gap:10px;
+  background:var(--bg2); border:3px solid var(--line); padding:8px;
+}
+.item-row .ico{ font-size:22px; width:30px; text-align:center; }
+.item-row .nm{ flex:1; }
+.item-row .qty{ color:var(--amber); }
+
+/* 토스트 */
+#toast-wrap{ position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:60; display:flex; flex-direction:column; gap:6px; align-items:center; pointer-events:none;}
+.toast{
+  background:rgba(8,14,9,.95); border:2px solid var(--gold); color:var(--amber);
+  padding:6px 14px; font-size:13px; animation:toastin .25s ease, fadeout .4s ease 1.6s forwards;
+}
+@keyframes toastin{ from{transform:translateY(-12px); opacity:0;} }
+@keyframes fadeout{ to{opacity:0;} }
+
+/* 게임오버 */
+.gameover{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; padding:24px;}
+.gameover h1{ font-size:46px; color:var(--danger); text-shadow:3px 3px 0 #000;}
+
+/* 작은 스프라이트 캔버스 */
+.spr{ image-rendering:pixelated; }
+
+/* ===========================================================
+   차별화 시스템 UI — 생태칩 / 이벤트 / 유대 / 발굴 / 안내
+   =========================================================== */
+.eco-chip{
+  display:inline-block; font-size:10px; padding:1px 6px;
+  border:2px solid var(--line); color:var(--ink-dim); background:var(--bg0);
+}
+
+/* 멸종 이벤트 배너 */
+.event-banner{
+  position:absolute; top:34px; left:50%; transform:translateX(-50%); z-index:5;
+  max-width:92%; padding:4px 12px; font-size:12px; text-align:center;
+  border:2px solid var(--line); background:rgba(8,14,9,.8);
+}
+.event-banner.telegraph{ border-color:var(--gold); color:var(--amber); animation:pulse 1.2s ease-in-out infinite; }
+.event-banner.active{ border-color:var(--danger); color:#ffb3a8; }
+@keyframes pulse{ 50%{ opacity:.55; } }
+
+/* 이벤트 화면 틴트(베일) — 캔버스 위, UI 아래 */
+.event-veil{ position:absolute; inset:0; z-index:4; pointer-events:none; mix-blend-mode:multiply; opacity:0; transition:opacity .5s; }
+.event-veil.ev-volcano{ opacity:1; background:radial-gradient(circle at 50% 120%, rgba(255,80,0,.25), rgba(40,10,0,.55)); }
+.event-veil.ev-ice{ opacity:1; background:linear-gradient(rgba(150,210,255,.28), rgba(120,170,220,.4)); mix-blend-mode:screen; }
+.event-veil.ev-meteor{ opacity:1; background:linear-gradient(rgba(60,20,10,.4), rgba(120,50,20,.5)); }
+.event-veil.ev-flood{ opacity:1; background:linear-gradient(rgba(40,90,140,.3), rgba(20,60,110,.5)); mix-blend-mode:screen; }
+.event-veil.ev-drought{ opacity:1; background:linear-gradient(rgba(230,190,90,.25), rgba(180,130,40,.4)); }
+
+/* 부적응 표시 / 경고 라인 */
+.mal-mark{ color:var(--danger); font-size:12px; }
+.warn-line{
+  font-size:11px; color:#ffb3a8; background:rgba(60,20,16,.7);
+  border:2px solid var(--danger); padding:4px 8px; text-align:center;
+}
+
+/* 유대 보너스 칩 + 내역 팝오버 */
+.bond-chip{
+  margin-top:5px; display:inline-block; cursor:pointer;
+  font-size:11px; color:#9ee0ff; border:2px solid #2a5a7a; background:#0f1c28; padding:2px 8px;
+}
+.bond-chip:hover{ background:#16283a; }
+.bond-pop{
+  position:absolute; right:0; bottom:100%; margin-bottom:6px;
+  background:rgba(8,14,9,.96); border:2px solid #2a5a7a; color:var(--ink);
+  font-size:11px; line-height:1.5; padding:6px 10px; white-space:nowrap; z-index:8;
+}
+
+/* 1회성 안내 모달 */
+.tip-modal{ border-color:var(--gold); }
+.tip-body{ font-size:13px; line-height:1.6; }
+.tip-body p{ margin:6px 0; }
+.tip-body ul{ margin:4px 0; }
+.tip-body b{ color:var(--amber); }
+
+/* 발굴 미니게임 */
+.dig-modal{ width:min(440px,96%); align-items:stretch; }
+.dig-tier{ font-size:13px; text-align:center; color:var(--amber); }
+.dig-site{ position:relative; width:170px; height:150px; margin:8px auto; }
+.dig-fossil{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:block; }
+.dig-rock{
+  position:absolute; inset:0; border:3px solid #1c140c;
+  background:
+    repeating-linear-gradient(90deg,#3a2a18 0 8px,#2f2114 8px 16px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 6px,transparent 6px 12px);
+  transition:clip-path .25s;
+}
+.dig-dots{ display:flex; gap:8px; justify-content:center; margin:6px 0; }
+.dig-dot{ width:16px; height:16px; border:2px solid var(--line); background:var(--bg0); }
+.dig-dot.great{ background:var(--hp); border-color:var(--hp); }
+.dig-dot.ok{ background:var(--hp-mid); border-color:var(--hp-mid); }
+.dig-dot.miss{ background:var(--hp-low); border-color:var(--hp-low); }
+.dig-track{ position:relative; height:28px; background:#10160f; border:3px solid var(--line); margin:6px 0; overflow:hidden; }
+.dig-zone{ position:absolute; top:0; bottom:0; background:rgba(107,214,107,.35); border-left:2px solid var(--hp); border-right:2px solid var(--hp); }
+.dig-marker{ position:absolute; top:-2px; bottom:-2px; width:4px; margin-left:-2px; background:var(--amber); box-shadow:0 0 8px var(--amber); }
+.dig-spark{ position:absolute; top:-4px; bottom:-4px; width:10px; margin-left:-5px; background:#fff; opacity:.9; animation:digspark .3s ease-out forwards; }
+@keyframes digspark{ to{ opacity:0; transform:scaleX(2.4); } }
+.dig-status{ font-size:12px; min-height:16px; }
+
+/* 등급 칩 (일반/고급/희귀/전설) — 색은 인라인 지정 */
+.tier-chip{
+  display:inline-block; font-size:10px; padding:1px 7px;
+  border:2px solid var(--line); background:var(--bg0); color:var(--ink-dim);
+}
+
+/* 도감 (전체 화면) */
+.dex{ flex:1; display:flex; flex-direction:column; padding:14px; gap:10px; min-height:0; }
+.dex-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.dex-tabs{ display:flex; gap:6px; flex-wrap:wrap; }
+.dex-grid{
+  flex:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr));
+  gap:10px; align-content:start; min-height:0; padding:2px;
+}
+.dex-card{
+  background:var(--bg2); border:3px solid var(--line); padding:8px 6px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.4);
+}
+.dex-card:hover{ border-color:var(--gold); }
+.dex-card.undisc{ cursor:default; }
+.dex-card.undisc:hover{ border-color:var(--line); }
+.dex-card.undisc .dex-nm{ color:var(--ink-dim); letter-spacing:.15em; }
+.dex-nm{ font-size:13px; }
+.dex-cat{ font-size:10px; }
+.dex-caught{ font-size:10px; color:var(--hp); }
+
+/* 공룡알 뽑기 */
+.gacha{ flex:1; display:flex; flex-direction:column; padding:14px; gap:12px; min-height:0; }
+.gacha-help{ font-size:12px; }
+.gacha-grid{
+  flex:1; display:grid; grid-template-columns:repeat(4,1fr); gap:12px;
+  align-content:center; min-height:0;
+}
+.gacha-card{
+  background:var(--bg2); border:3px solid var(--line); padding:14px 8px;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  box-shadow:0 4px 0 rgba(0,0,0,.5);
+}
+.gacha-card .spr{ image-rendering:pixelated; }
+.gacha-name{ font-size:14px; color:var(--amber); }
+.gacha-cost{ font-size:12px; color:var(--xp); }
+.gr-bal{ font-size:13px; color:var(--amber); }
+@media (max-width:560px){ .gacha-grid{ grid-template-columns:repeat(2,1fr); } }
+
+/* 부화 연출 */
+.gacha-reveal{ width:min(420px,94%); align-items:center; text-align:center; }
+.gr-stage{ position:relative; height:190px; display:flex; align-items:center; justify-content:center; }
+.gacha-egg{ animation:eggshake .5s ease-in-out infinite; }
+@keyframes eggshake{
+  0%,100%{ transform:rotate(-6deg) translateY(0); }
+  25%{ transform:rotate(6deg) translateY(-4px); }
+  50%{ transform:rotate(-4deg) translateY(0); }
+  75%{ transform:rotate(5deg) translateY(-3px); }
+}
+.gr-pop{ animation:grpop .4s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes grpop{ 0%{ transform:scale(.2); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+.gr-flash{
+  position:absolute; inset:0; margin:auto; width:60px; height:60px; border-radius:50%;
+  background:radial-gradient(circle, #fff, rgba(255,255,255,0));
+  animation:grflash .5s ease-out forwards;
+}
+@keyframes grflash{ 0%{ transform:scale(.3); opacity:.9; } 100%{ transform:scale(6); opacity:0; } }
+.gr-info{ display:flex; flex-direction:column; gap:6px; align-items:center; }
+.gr-name{ font-size:20px; color:var(--ink); }
+.gr-new{ color:var(--amber); font-size:14px; animation:blink 1s steps(2,end) infinite; }
+
+/* 전설 뽑기권 보상 카드 */
+.reward-card.legend{ border-color:var(--gold); box-shadow:0 0 0 2px var(--gold), 0 3px 0 rgba(0,0,0,.5); }
+
+/* 커스터마이즈(꾸미기) 모달 */
+.customize-modal{ width:min(480px,96%); }
+.cz-head{ display:flex; gap:12px; align-items:center; }
+.cz-preview{
+  width:160px; height:150px; flex:none;
+  background:linear-gradient(#1a2417,#10160f); border:3px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+}
+.cz-preview .spr{ max-width:150px; max-height:140px; }
+.cz-side{ flex:1; display:flex; flex-direction:column; gap:8px; }
+.cz-species{ font-size:15px; }
+.cz-nick{ display:flex; flex-direction:column; gap:4px; font-size:12px; }
+.cz-nick-input{
+  font-family:inherit; font-weight:bold; font-size:15px; color:var(--amber);
+  background:var(--bg0); border:3px solid var(--line); padding:8px 10px; outline:none;
+}
+.cz-nick-input:focus{ border-color:var(--gold); }
+.cz-hint{ font-size:11px; }
+.cz-tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.cz-options{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+  max-height:200px; padding:2px;
+}
+.cz-opt{
+  background:var(--bg2); border:3px solid var(--line); cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 3px;
+}
+.cz-opt:hover{ background:var(--bg3); border-color:var(--ink-dim); }
+.cz-opt.sel{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold); }
+.cz-swatch{ width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:var(--bg0); }
+.cz-none{ color:var(--ink-dim); font-size:18px; }
+.cz-opt-name{ font-size:10px; color:var(--ink); text-align:center; line-height:1.2; }
+
+@media (max-width:560px){
+  .starter-grid{ grid-template-columns:repeat(2,1fr); }
+  .hpcard{ min-width:150px; }
+  .battle-ui{ flex-direction:column; min-height:auto; }
+  .actionbox{ width:100%; border-left:3px solid var(--line); }
+  .cz-options{ grid-template-columns:repeat(3,1fr); }
+}
